@@ -1,0 +1,5 @@
+torch>=2.0            # model, training
+numpy>=1.24           # data windows
+pandas>=2.0           # CSV loading in src/data.py
+pyyaml>=6.0           # configs/base.yaml
+jupyter>=1.0          # notebooks/walkthrough.ipynb

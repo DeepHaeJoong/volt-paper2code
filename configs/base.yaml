@@ -1,0 +1,62 @@
+# Configuration for VOLT: A Foundation Model for Universal Time-Series Forecasting of Power Systems
+# Paper: https://arxiv.org/abs/2612.10678
+# All values cited to paper section or flagged as [UNSPECIFIED] / [PARTIALLY_SPECIFIED].
+# Read REPRODUCTION_NOTES.md before relying on any flagged value.
+
+model:
+  # --- Table II: "Main hyperparameters of VOLT" -----------------------------
+  patch_len: 32            # Table II — "Patch length L_P = 32"
+  d_model: 256             # Table II — "Model dimension d_m = 256"
+  d_ff: 1024               # Table II — "FFN hidden dimension d_ff = 1024"
+  n_layers: 3              # Table II — "Number of layers N = 3" (same N for encoder, covariate decoder, biased decoder: §III-D/E/G)
+  n_experts: 12            # Table II — "Number of MoE experts E = 12"
+  top_k: 2                 # Table II — "Number of selected experts |T_k| = 2"
+
+  # --- Not in Table II ------------------------------------------------------
+  n_heads: 8               # [UNSPECIFIED] number of attention heads. Alternatives: 4, 16
+  dropout: 0.1             # [UNSPECIFIED] dropout rate and placement. Alternatives: 0.0
+  activation: "gelu"       # [UNSPECIFIED] Eq. 9 "φ(·) denotes the activation function". Alternatives: relu, silu
+  norm_eps: 1.0e-5         # [UNSPECIFIED] LayerNorm epsilon (PyTorch default). Alternatives: 1e-6
+  attn_bias: true          # [UNSPECIFIED] bias in Q/K/V/O projections. Alternatives: false
+  pos_encoding: "sinusoidal"  # [UNSPECIFIED] paper never mentions positional information. Alternatives: rope, learned, none
+  renormalize_topk: false  # [PARTIALLY_SPECIFIED] Eq. 7-8 use softmax over all E experts without renormalising the top-k
+
+  # --- RNN connector (§III-F, Algorithm 1) -----------------------------------
+  rnn_cell: "gru"          # [UNSPECIFIED] "MoE-RNN" cell type. Alternatives: lstm, rnn
+  rnn_layers: 1            # [UNSPECIFIED] stacked layers per RNN expert
+  # RNN hidden size = d_model   [UNSPECIFIED] (fixed in code, see model.py)
+
+  # --- Covariate-biased decoder (§III-G, Eq. 13) -----------------------------
+  bias_init: "zeros"       # [UNSPECIFIED] initialisation of bilinear W^B. Alternatives: xavier
+
+  # --- RevIN (§III-A, Eq. 2) -------------------------------------------------
+  revin_eps: 1.0e-5        # [UNSPECIFIED] added to σ(X) to avoid division by zero
+
+  # --- Covariate mixer (§III-B, Eq. 3-5) -------------------------------------
+  mcc_sigma: 1.0           # [UNSPECIFIED] kernel bandwidth σ in Eq. 4. Alternatives: Silverman's rule on residuals
+  irls_iters: 5            # [UNSPECIFIED] number of IRLS iterations
+  irls_ridge: 1.0e-4       # [UNSPECIFIED] ridge term for numerical stability (not in Eq. 3/4)
+
+  # --- Resampling-based tokenizer (§III-C) ------------------------------------
+  base_resolution_min: 15  # §IV-A1 — "a temporal resolution of 15 minutes" (pre-training resolution)
+
+data:
+  lookback: 864            # §IV-A3 — "look-back window of T = 864 time steps"
+  horizon: 96              # §IV-A3 — "forecasting horizon of H = 96 time steps"
+  resolution_min: 15       # §IV-A1 — pre-training data at 15-minute resolution
+  normalize: "max"         # §IV-A1 — "normalized by their maximum values"
+  stride: 96               # [UNSPECIFIED] sliding-window stride when cutting samples. Alternatives: 1, 32
+
+training:
+  optimizer: "adamw"       # §IV-A3 — "optimized using AdamW"
+  lr: 6.0e-5               # §IV-A3 — "initial learning rate of 6×10^-5"
+  betas: [0.9, 0.999]      # [UNSPECIFIED] AdamW betas (PyTorch default)
+  eps: 1.0e-8              # [UNSPECIFIED] AdamW epsilon (PyTorch default)
+  weight_decay: 0.01       # [UNSPECIFIED] AdamW weight decay (PyTorch default)
+  lr_schedule: "constant"  # [UNSPECIFIED] "initial learning rate" hints at a decay, but none is stated. Alternatives: cosine, linear
+  epochs: 10               # §IV-A3 — "trained for 10 epochs"
+  batch_size: 2048         # §IV-A3 — "batch size of 2048" (single NVIDIA A100)
+  grad_clip: null          # [UNSPECIFIED] gradient clipping
+  loss: "mse"              # [UNSPECIFIED] training loss is never stated. Alternatives: mae, huber
+  finetune_epochs: 5       # §IV-C1 — "fine-tuning ... for 5 epochs" (fine-tuning lr not stated)
+  seed: 0                  # [UNSPECIFIED]
