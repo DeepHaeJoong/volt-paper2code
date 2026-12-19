@@ -47,20 +47,16 @@ python -m src.train                  # one AdamW step on random data (run from t
 jupyter notebook notebooks/walkthrough.ipynb
 ```
 
-## Public data for experiments (optional)
+## Public data for experiments
 
-`notebooks/data_exploration.ipynb` explores public data from the same 15 regions as the paper's Table I (EIA-930 load and wind, OPSD PV, ERA5 weather from Open-Meteo). The data is not in the repository; rebuild it with:
+`data/` holds processed hourly series for the same 15 regions as the paper's Table I: EIA-930 load and wind, OPSD PV, and ERA5 weather covariates from Open-Meteo. `notebooks/data_exploration.ipynb` explores them. See [data/README.md](data/README.md) for columns, known issues, how the files were made, and source attribution.
+
+These come from the paper's *sources and regions*, not its exact data: the paper does not give file selection, periods or weather variables. Raw downloads are not committed. To rebuild after placing them in `data/raw/`:
 
 ```bash
-mkdir -p data/raw/eia
-# EIA-930 half-year files, e.g. 2020 Jan_Jun ... 2026 Jul_Dec
-curl -L -o data/raw/eia/EIA930_BALANCE_2023_Jan_Jun.csv https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2023_Jan_Jun.csv
-curl -L -o data/raw/opsd_60min.csv https://data.open-power-system-data.org/time_series/latest/time_series_60min_singleindex.csv
 python scripts/prepare_public_data.py data/raw data/series     # 15 hourly series
 python scripts/fetch_weather.py data/series data/weather        # weather covariates
 ```
-
-These are the paper's *sources and regions*, not its exact data: file selection, periods and weather variables are not given in the paper. See the docstrings of both scripts for every choice made.
 
 ## File structure
 
@@ -79,6 +75,9 @@ volt/
 │   └── evaluate.py           # MAE, RMSE, R² (§IV-B1)
 ├── configs/
 │   └── base.yaml             # All hyperparameters, each cited or flagged
+├── data/                     # Processed public data (see data/README.md)
+│   ├── series/               # 15 hourly target series
+│   └── weather/              # Weather covariates per series
 ├── scripts/
 │   ├── prepare_public_data.py  # EIA/OPSD raw files -> 15 Table I series
 │   └── fetch_weather.py        # ERA5 weather covariates (Open-Meteo)

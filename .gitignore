@@ -2,4 +2,4 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .paper2code_work/
-data/
+data/raw/
