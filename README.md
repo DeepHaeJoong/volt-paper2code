@@ -51,6 +51,8 @@ jupyter notebook notebooks/walkthrough.ipynb
 
 `data/` holds processed hourly series for the same 15 regions as the paper's Table I: EIA-930 load and wind, OPSD PV, and ERA5 weather covariates from Open-Meteo. `notebooks/data_exploration.ipynb` explores them. See [data/README.md](data/README.md) for columns, known issues, how the files were made, and source attribution.
 
+These 15 regions are the paper's **evaluation** set, so they must not be used for pre-training. [docs/pretrain_data_plan.md](docs/pretrain_data_plan.md) (Korean) plans a public substitute for the unreleased pre-training corpus: about 220 series from EIA-930 and OPSD that exclude the Table I regions, plus sources that need network access.
+
 These come from the paper's *sources and regions*, not its exact data: the paper does not give file selection, periods or weather variables. Raw downloads are not committed. To rebuild after placing them in `data/raw/`:
 
 ```bash
